@@ -84,6 +84,14 @@
       color: #fde047;
     }
 
+    .hud-icon-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
     .hud-pill.weapon {
       border-color: rgba(56, 189, 248, 0.55);
       color: #7dd3fc;
@@ -618,7 +626,21 @@
       <div class="hud-top-row">
         <div class="hud-pill" id="hud-stage">🚩 스테이지 1</div>
         <div class="hud-pill weapon" id="hud-weapon">🔫 권총 Lv.1</div>
-        <div class="hud-pill gold" id="hud-gold">🪙 0</div>
+        <div class="hud-pill gold" id="hud-gold">
+          <svg class="hud-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="55%" stop-color="#facc15" />
+                <stop offset="100%" stop-color="#ca8a04" />
+              </linearGradient>
+            </defs>
+            <circle cx="12" cy="12" r="10" fill="url(#coinGrad)" stroke="#a16207" stroke-width="2" />
+            <circle cx="12" cy="12" r="6.8" fill="none" stroke="#fef9c3" stroke-width="1.4" opacity="0.85" />
+            <text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#854d0e">₩</text>
+          </svg>
+          <span id="hud-gold-val">0</span>
+        </div>
         <button class="hud-icon-btn shake-normal" id="hud-shake-btn" title="화면 흔들림 강도 전환">📳</button>
         <button class="hud-icon-btn" id="sound-btn" title="사운드 켜기/끄기">🔊</button>
       </div>
@@ -2777,22 +2799,41 @@
     function drawSquadBadge() {
       const p = project(squadX, 95);
       const badgeY = p.y - 60 * p.scale;
-      const badgeW = 64;
-      const badgeH = 26;
+      const badgeW = 74;
+      const badgeH = 28;
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(p.x - badgeW * 0.5, badgeY - badgeH * 0.5, badgeW, badgeH, 13);
+      ctx.roundRect(p.x - badgeW * 0.5, badgeY - badgeH * 0.5, badgeW, badgeH, 14);
       ctx.fill();
       ctx.stroke();
 
+      // 전투 병력 배지 좌측 전술 헬멧/병력 아이콘 직접 렌더링
+      const iconX = p.x - badgeW * 0.5 + 16;
+      const iconY = badgeY;
+
+      ctx.save();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(iconX, iconY - 1.5, 6.2, Math.PI, 0);
+      ctx.lineTo(iconX + 7.5, iconY + 1);
+      ctx.lineTo(iconX - 7.5, iconY + 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.arc(iconX, iconY + 4.5, 4.2, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
+
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 14px "Noto Sans KR", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`🪖 ${squadCount}`, p.x, badgeY + 1);
+      ctx.fillText(`${squadCount}`, p.x - 4, badgeY + 1);
     }
 
     function drawZombie(zmb) {
@@ -2901,7 +2942,10 @@
           ? `${specialAmmoType === 'ROCKET' ? '🚀 로켓' : '⚡ 테슬라'} (${specialAmmoTimer.toFixed(1)}s)`
           : `🔫 ${weapon.name} Lv.${weaponTier + 1}`;
       document.getElementById('hud-weapon').textContent = weaponLabel;
-      document.getElementById('hud-gold').textContent = `🪙 ${(saveData.gold + runGold).toLocaleString()}`;
+      const goldValEl = document.getElementById('hud-gold-val');
+      if (goldValEl) {
+        goldValEl.textContent = (saveData.gold + runGold).toLocaleString();
+      }
 
       const fill = document.getElementById('progress-fill');
       const label = document.getElementById('progress-label');

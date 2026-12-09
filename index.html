@@ -562,6 +562,13 @@
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
     }
 
+    .tac-btn.locked {
+      opacity: 0.45;
+      border-color: rgba(148, 163, 184, 0.25);
+      cursor: not-allowed;
+      filter: grayscale(0.85);
+    }
+
     .tac-btn .tac-key {
       position: absolute;
       top: 2px;
@@ -569,6 +576,15 @@
       font-size: 9px;
       font-weight: 900;
       color: #94a3b8;
+    }
+
+    .tac-btn .tac-lv {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 8px;
+      font-weight: 900;
+      color: #38bdf8;
     }
 
     .tac-btn .tac-icon {
@@ -656,42 +672,49 @@
     <div id="tactical-bar" class="hidden">
       <button type="button" class="tac-btn" id="tac-btn-1" data-skill="airstrike" title="1. 폭격 공격 (단축키: 1)">
         <span class="tac-key">1</span>
+        <span class="tac-lv" id="lv-airstrike">🔒</span>
         <span class="tac-icon">💣</span>
         <span class="tac-name">폭격공격</span>
         <span class="tac-cd hidden" id="cd-airstrike">0s</span>
       </button>
       <button type="button" class="tac-btn" id="tac-btn-2" data-skill="laser" title="2. 랜덤 레이저 공격 (단축키: 2)">
         <span class="tac-key">2</span>
+        <span class="tac-lv" id="lv-laser">🔒</span>
         <span class="tac-icon">⚡</span>
         <span class="tac-name">랜덤레이저</span>
         <span class="tac-cd hidden" id="cd-laser">0s</span>
       </button>
       <button type="button" class="tac-btn enemy-spawn" id="tac-btn-3" data-skill="spawnSmall" title="3. 적군 소량 추가 (단축키: 3)">
         <span class="tac-key">3</span>
+        <span class="tac-lv" id="lv-spawnSmall">🔒</span>
         <span class="tac-icon">🧟</span>
         <span class="tac-name">적 소량+</span>
         <span class="tac-cd hidden" id="cd-spawnSmall">0s</span>
       </button>
       <button type="button" class="tac-btn enemy-spawn" id="tac-btn-4" data-skill="spawnLarge" title="4. 적군 대량 추가 (단축키: 4)">
         <span class="tac-key">4</span>
+        <span class="tac-lv" id="lv-spawnLarge">🔒</span>
         <span class="tac-icon">🌊</span>
         <span class="tac-name">적 대량+</span>
         <span class="tac-cd hidden" id="cd-spawnLarge">0s</span>
       </button>
       <button type="button" class="tac-btn enemy-spawn" id="tac-btn-5" data-skill="spawnMonster" title="5. 괴물 등장 (단축키: 5)">
         <span class="tac-key">5</span>
+        <span class="tac-lv" id="lv-spawnMonster">🔒</span>
         <span class="tac-icon">👹</span>
         <span class="tac-name">괴물등장</span>
         <span class="tac-cd hidden" id="cd-spawnMonster">0s</span>
       </button>
       <button type="button" class="tac-btn" id="tac-btn-6" data-skill="droneStrike" title="6. 드론 공격 (단축키: 6)">
         <span class="tac-key">6</span>
+        <span class="tac-lv" id="lv-droneStrike">🔒</span>
         <span class="tac-icon">🛸</span>
         <span class="tac-name">드론공격</span>
         <span class="tac-cd hidden" id="cd-droneStrike">0s</span>
       </button>
       <button type="button" class="tac-btn" id="tac-btn-7" data-skill="shield" title="7. 보호막 생성 (단축키: 7)">
         <span class="tac-key">7</span>
+        <span class="tac-lv" id="lv-shield">🔒</span>
         <span class="tac-icon">🛡️</span>
         <span class="tac-name">보호막</span>
         <span class="tac-cd hidden" id="cd-shield">0s</span>
@@ -709,6 +732,13 @@
         <div class="wallet-banner">
           <span>💰 보유 군자금 (골드)</span>
           <span id="menu-gold">0</span>
+        </div>
+
+        <button class="btn-primary" id="start-btn">전투 시작!</button>
+
+        <div class="mode-row">
+          <button class="mode-btn active" id="mode-stage-btn">🚩 스테이지 <span id="selected-stage-num">1</span></button>
+          <button class="mode-btn" id="mode-endless-btn">♾️ 무한 서바이벌</button>
         </div>
 
         <div class="upgrade-list">
@@ -735,11 +765,11 @@
             </div>
             <button class="btn-upgrade" id="btn-upg-rate">🪙 60</button>
           </div>
-        </div>
 
-        <div class="mode-row">
-          <button class="mode-btn active" id="mode-stage-btn">🚩 스테이지 <span id="selected-stage-num">1</span></button>
-          <button class="mode-btn" id="mode-endless-btn">♾️ 무한 서바이벌</button>
+          <div style="font-size:12px;font-weight:900;color:#7dd3fc;text-align:left;margin-top:4px;padding-left:4px;">
+            🎯 전술 지원 스킬 해금 & 업그레이드 (1~7번)
+          </div>
+          <div id="skill-upgrade-list" class="upgrade-list"></div>
         </div>
 
         <div class="shake-panel">
@@ -758,8 +788,6 @@
             <span class="shake-slider-val" id="shake-pct-label">100%</span>
           </div>
         </div>
-
-        <button class="btn-primary" id="start-btn">전투 시작!</button>
 
         <div class="hint-text">
           💡 <b>조작법:</b> 화면 드래그(마우스/터치) 또는 <b>A/D, ◀/▶</b> 키로 이동 · <b>1~7</b> 전술 지원<br/>
@@ -977,16 +1005,130 @@
       squadLv: 1,
       dmgLv: 1,
       rateLv: 1,
-      shakeMultiplier: 1.0
+      shakeMultiplier: 1.0,
+      skillLevels: {
+        airstrike: 0,
+        laser: 0,
+        spawnSmall: 0,
+        spawnLarge: 0,
+        spawnMonster: 0,
+        droneStrike: 0,
+        shield: 0
+      }
     };
 
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
-        saveData = { ...saveData, ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        saveData = {
+          ...saveData,
+          ...parsed,
+          skillLevels: {
+            ...saveData.skillLevels,
+            ...(parsed.skillLevels || {})
+          }
+        };
       }
     } catch (e) {
       console.warn('저장 데이터 로드 실패:', e);
+    }
+
+    const SKILL_CONFIGS = [
+      {
+        key: 'airstrike',
+        num: 1,
+        icon: '💣',
+        name: '폭격 공격',
+        unlockCost: 80,
+        stepCost: 65,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 전방 브릿지 공습 폭격 해금'
+            : `폭격 ${7 + lv}발 / 위력 ${Math.round((15 + lv * 3) * 100)}% → ${7 + lv + 1}발 / ${Math.round((15 + (lv + 1) * 3) * 100)}%`
+      },
+      {
+        key: 'laser',
+        num: 2,
+        icon: '⚡',
+        name: '랜덤 레이저 공격',
+        unlockCost: 90,
+        stepCost: 70,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 무작위 적 궤도 레이저 타격 해금'
+            : `레이저 ${6 + lv}줄기 / 관통 피해 Lv.${lv} → ${6 + lv + 1}줄기 / Lv.${lv + 1}`
+      },
+      {
+        key: 'spawnSmall',
+        num: 3,
+        icon: '🧟',
+        name: '적군 소량 추가',
+        unlockCost: 50,
+        stepCost: 45,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 골드 파밍용 정찰 좀비 소환 해금'
+            : `소환 ${5 + lv}기 (골드 보너스 +${lv * 20}%) → ${5 + lv + 1}기 (+${(lv + 1) * 20}%)`
+      },
+      {
+        key: 'spawnLarge',
+        num: 4,
+        icon: '🌊',
+        name: '적군 대량 추가',
+        unlockCost: 75,
+        stepCost: 60,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 대규모 좀비 호드 소환 해금'
+            : `대규모 ${20 + lv * 4}기 (골드 보너스 +${lv * 25}%) → ${20 + (lv + 1) * 4}기 (+${(lv + 1) * 25}%)`
+      },
+      {
+        key: 'spawnMonster',
+        num: 5,
+        icon: '👹',
+        name: '괴물 등장',
+        unlockCost: 110,
+        stepCost: 85,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 고가치 심연 괴수 소환 해금'
+            : `괴수 토벌 골드 배율 ${100 + (lv - 1) * 35}% → ${100 + lv * 35}%`
+      },
+      {
+        key: 'droneStrike',
+        num: 6,
+        icon: '🛸',
+        name: '드론 공격',
+        unlockCost: 120,
+        stepCost: 90,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 자동 추적 전투 드론 편대 해금'
+            : `출격 ${(7 + lv * 1.2).toFixed(1)}초 / 화력 Lv.${lv} → ${(7 + (lv + 1) * 1.2).toFixed(1)}초 / Lv.${lv + 1}`
+      },
+      {
+        key: 'shield',
+        num: 7,
+        icon: '🛡️',
+        name: '보호막 생성',
+        unlockCost: 130,
+        stepCost: 95,
+        getDesc: (lv) =>
+          lv === 0
+            ? '미해금 · 부대 무적 에너지 보호막 해금'
+            : `지속시간 ${(6 + lv * 1.2).toFixed(1)}초 → ${(6 + (lv + 1) * 1.2).toFixed(1)}초`
+      }
+    ];
+
+    function getSkillLevel(skillKey) {
+      return (saveData.skillLevels && saveData.skillLevels[skillKey]) || 0;
+    }
+
+    function getSkillUpgradeCost(cfg) {
+      const lv = getSkillLevel(cfg.key);
+      if (lv === 0) return cfg.unlockCost;
+      return Math.round(cfg.stepCost * Math.pow(1.42, lv - 1));
     }
 
     if (typeof saveData.shakeMultiplier !== 'number' || Number.isNaN(saveData.shakeMultiplier)) {
@@ -1699,8 +1841,10 @@
 
     function spawnAbyssMonster() {
       const stageLvl = gameMode === 'ENDLESS' ? 1 + Math.floor(stageProgress / 1600) : saveData.stage;
-      const monsterHp = 240 * Math.pow(1.28, stageLvl - 1);
+      const monsterLv = Math.max(1, getSkillLevel('spawnMonster'));
+      const monsterHp = 240 * Math.pow(1.28, stageLvl - 1) * (1 + (monsterLv - 1) * 0.15);
       const spawnX = (Math.random() - 0.5) * 1.1;
+      const goldBonusMult = 1 + (monsterLv - 1) * 0.35;
 
       zombies.push({
         normX: spawnX,
@@ -1712,7 +1856,7 @@
         type: 'MONSTER',
         hitFlash: 0,
         animPhase: Math.random() * Math.PI * 2,
-        goldValue: 18 + stageLvl * 4
+        goldValue: Math.round((18 + stageLvl * 4) * goldBonusMult)
       });
     }
 
@@ -1723,29 +1867,36 @@
      */
     function triggerTacticalSkill(skillKey) {
       if (currentState !== GAME_STATE.PLAYING) return;
+      const skillLv = getSkillLevel(skillKey);
+      if (skillLv <= 0) {
+        addFloatingText(squadX, 150, '🔒 기지에서 먼저 해금하세요!', '#94a3b8', 18);
+        return;
+      }
       if (skillCooldowns[skillKey] > 0) return;
 
       sound.init();
       skillCooldowns[skillKey] = SKILL_MAX_CD[skillKey];
 
       if (skillKey === 'airstrike') {
-        // 1. 폭격 공격: 전방 브릿지 구역에 8발의 연속 공습 폭탄 예약
-        addFloatingText(squadX, 170, '💣 공습 폭격 요청!', '#fb923c', 24);
-        for (let i = 0; i < 8; i++) {
+        // 1. 폭격 공격: 레벨에 비례해 발수 및 폭발 위력 증가
+        const strikeCount = 7 + skillLv;
+        const dmgMult = 15 + skillLv * 3;
+        addFloatingText(squadX, 170, `💣 공습 폭격 Lv.${skillLv}! (${strikeCount}발)`, '#fb923c', 23);
+        for (let i = 0; i < strikeCount; i++) {
           airstrikeQueue.push({
-            delay: i * 0.13,
+            delay: i * 0.12,
             normX: (Math.random() - 0.5) * 1.45,
-            z: 240 + Math.random() * 640
+            z: 240 + Math.random() * 640,
+            dmgMult
           });
         }
       } else if (skillKey === 'laser') {
-        // 2. 랜덤 레이저 공격: 전장의 무작위 적 최대 7기에게 궤도 레이저 낙하
+        // 2. 랜덤 레이저 공격: 레벨에 비례해 레이저 줄기 수 및 피해량 증가
         sound.playShoot(4);
         addScreenShake(10);
-        addFloatingText(squadX, 170, '⚡ 궤도 랜덤 레이저!', '#38bdf8', 24);
-
-        const laserDmg = getBaseDamage() * (8 + weaponTier * 2.5);
-        const strikeCount = 7;
+        const strikeCount = 6 + skillLv;
+        const laserDmg = getBaseDamage() * (7 + skillLv * 2.2 + weaponTier * 2.5);
+        addFloatingText(squadX, 170, `⚡ 궤도 레이저 Lv.${skillLv}! (${strikeCount}연발)`, '#38bdf8', 23);
 
         for (let i = 0; i < strikeCount; i++) {
           let targetX = (Math.random() - 0.5) * 1.5;
@@ -1775,10 +1926,11 @@
           }
         }
       } else if (skillKey === 'spawnSmall') {
-        // 3. 적군 소량 추가 (5~7기)
+        // 3. 적군 소량 추가 (레벨에 비례해 소환 수 및 드랍 골드 증가)
         const stageLvl = gameMode === 'ENDLESS' ? 1 + Math.floor(stageProgress / 1600) : saveData.stage;
         const baseHp = 22 * Math.pow(1.24, stageLvl - 1);
-        const count = 6;
+        const count = 5 + skillLv;
+        const goldVal = Math.round(3 * (1 + skillLv * 0.2));
         for (let i = 0; i < count; i++) {
           zombies.push({
             normX: (Math.random() - 0.5) * 1.35,
@@ -1790,15 +1942,16 @@
             type: i % 3 === 0 ? 'RUNNER' : 'NORMAL',
             hitFlash: 0,
             animPhase: Math.random() * Math.PI * 2,
-            goldValue: 3
+            goldValue: goldVal
           });
         }
-        addFloatingText(0, 650, '🧟 적군 소량 증원 (+6)', '#fca5a5', 20);
+        addFloatingText(0, 650, `🧟 적군 소량 증원 (+${count})`, '#fca5a5', 20);
       } else if (skillKey === 'spawnLarge') {
-        // 4. 적군 대량 추가 (대규모 호드 24기)
+        // 4. 적군 대량 추가 (레벨에 비례해 대규모 호드 및 골드 증가)
         const stageLvl = gameMode === 'ENDLESS' ? 1 + Math.floor(stageProgress / 1600) : saveData.stage;
         const baseHp = 22 * Math.pow(1.24, stageLvl - 1);
-        const count = 24;
+        const count = 20 + skillLv * 4;
+        const goldMult = 1 + skillLv * 0.25;
         for (let i = 0; i < count; i++) {
           const isBrute = i % 5 === 0;
           const isRunner = !isBrute && i % 3 === 0;
@@ -1813,29 +1966,31 @@
             type: isBrute ? 'BRUTE' : isRunner ? 'RUNNER' : 'NORMAL',
             hitFlash: 0,
             animPhase: Math.random() * Math.PI * 2,
-            goldValue: isBrute ? 7 : 3
+            goldValue: Math.round((isBrute ? 7 : 3) * goldMult)
           });
         }
         addScreenShake(8);
-        addFloatingText(0, 680, '🌊 대규모 좀비 웨이브 출현! (+24)', '#f87171', 23);
+        addFloatingText(0, 680, `🌊 대규모 좀비 웨이브 출현! (+${count})`, '#f87171', 23);
       } else if (skillKey === 'spawnMonster') {
-        // 5. 보스와 별개인 '심연 크롤러 괴수' 단독 소환 (스테이지 클리어 보스 판정과 분리)
+        // 5. 보스와 별개인 '심연 괴수' 단독 소환
         sound.playExplosion();
         addScreenShake(11);
         spawnAbyssMonster();
-        addFloatingText(0, 700, '👾 심연 괴수 출현!', '#22d3ee', 23);
+        addFloatingText(0, 700, `👹 심연 괴수 Lv.${skillLv} 출현!`, '#22d3ee', 23);
       } else if (skillKey === 'droneStrike') {
-        // 6. 공격 드론 편대 출격 (8초간 자동 추적 연사)
-        droneSupportTimer = 8.0;
+        // 6. 공격 드론 편대 출격 (레벨에 비례해 지속시간 및 화력 증가)
+        const duration = 7.0 + skillLv * 1.2;
+        droneSupportTimer = duration;
         droneFireTimer = 0;
         sound.playGate(true);
-        addFloatingText(squadX, 160, '🛸 전투 드론 편대 출격! (8초)', '#38bdf8', 22);
+        addFloatingText(squadX, 160, `🛸 전투 드론 Lv.${skillLv} 출격! (${duration.toFixed(1)}초)`, '#38bdf8', 22);
         spawnParticles(squadX, 110, '#38bdf8', 16, 1.2);
       } else if (skillKey === 'shield') {
-        // 7. 에너지 보호막 생성 (7초간 무적 방어)
-        shieldTimer = 7.0;
+        // 7. 에너지 보호막 생성 (레벨에 비례해 지속시간 증가)
+        const duration = 6.0 + skillLv * 1.2;
+        shieldTimer = duration;
         sound.playGate(true);
-        addFloatingText(squadX, 160, '🛡️ 에너지 보호막 전개! (7초)', '#4ade80', 22);
+        addFloatingText(squadX, 160, `🛡️ 에너지 보호막 Lv.${skillLv}! (${duration.toFixed(1)}초)`, '#4ade80', 22);
         spawnParticles(squadX, 110, '#4ade80', 20, 1.2);
       }
 
@@ -1845,11 +2000,19 @@
     function updateTacticalUI() {
       Object.keys(skillCooldowns).forEach(key => {
         const cdEl = document.getElementById(`cd-${key}`);
+        const lvEl = document.getElementById(`lv-${key}`);
         const btnEl = cdEl ? cdEl.parentElement : null;
         if (!cdEl || !btnEl) return;
 
+        const lv = getSkillLevel(key);
+        const isUnlocked = lv > 0;
+        btnEl.classList.toggle('locked', !isUnlocked);
+        if (lvEl) {
+          lvEl.textContent = isUnlocked ? `Lv.${lv}` : '🔒';
+        }
+
         const rem = skillCooldowns[key];
-        if (rem > 0) {
+        if (isUnlocked && rem > 0) {
           cdEl.classList.remove('hidden');
           cdEl.textContent = `${rem.toFixed(1)}s`;
         } else {
@@ -2176,6 +2339,7 @@
       if (droneSupportTimer > 0) {
         droneSupportTimer = Math.max(0, droneSupportTimer - dt);
         droneFireTimer += dt;
+        const droneLv = Math.max(1, getSkillLevel('droneStrike'));
         if (droneFireTimer >= 0.16) {
           droneFireTimer = 0;
           sound.playShoot(4);
@@ -2192,7 +2356,7 @@
               z: 115,
               vx: aimVx,
               vz: 1250,
-              damage: getBaseDamage() * 2.2,
+              damage: getBaseDamage() * (1.8 + droneLv * 0.45),
               color: '#38bdf8',
               size: 6.5,
               kind: 'TESLA'
@@ -2206,7 +2370,7 @@
         const strike = airstrikeQueue[i];
         strike.delay -= dt;
         if (strike.delay <= 0) {
-          explodeArea(strike.normX, strike.z, 0.44, 240, getBaseDamage() * 18, '#f97316');
+          explodeArea(strike.normX, strike.z, 0.44, 240, getBaseDamage() * (strike.dmgMult || 18), '#f97316');
           addFloatingText(strike.normX, strike.z, '💥 BOOM!', '#fb923c', 22);
           airstrikeQueue.splice(i, 1);
         }
@@ -3018,6 +3182,53 @@
       const btnRate = document.getElementById('btn-upg-rate');
       btnRate.textContent = `🪙 ${rateCost}`;
       btnRate.disabled = saveData.gold < rateCost;
+
+      // 1~7번 전술 스킬 해금 및 업그레이드 목록 렌더링
+      const skillListEl = document.getElementById('skill-upgrade-list');
+      if (skillListEl) {
+        skillListEl.innerHTML = '';
+        SKILL_CONFIGS.forEach(cfg => {
+          const lv = getSkillLevel(cfg.key);
+          const cost = getSkillUpgradeCost(cfg);
+          const isUnlocked = lv > 0;
+
+          const item = document.createElement('div');
+          item.className = 'upgrade-item';
+
+          const info = document.createElement('div');
+          info.className = 'upgrade-info';
+          info.innerHTML = `
+            <h4>${cfg.icon} [${cfg.num}번] ${cfg.name} <span style="color:${isUnlocked ? '#38bdf8' : '#94a3b8'};">${isUnlocked ? `Lv.${lv}` : '잠금'}</span></h4>
+            <p>${cfg.getDesc(lv)}</p>
+          `;
+
+          const btn = document.createElement('button');
+          btn.className = 'btn-upgrade';
+          btn.textContent = isUnlocked ? `🪙 ${cost}` : `🔓 ${cost}`;
+          btn.disabled = saveData.gold < cost;
+          if (!isUnlocked && saveData.gold >= cost) {
+            btn.style.background = 'linear-gradient(180deg, #0284c7 0%, #0369a1 100%)';
+            btn.style.borderBottomColor = '#0c4a6e';
+          }
+
+          btn.addEventListener('click', () => {
+            sound.init();
+            const curCost = getSkillUpgradeCost(cfg);
+            if (saveData.gold >= curCost) {
+              saveData.gold -= curCost;
+              saveData.skillLevels[cfg.key] = getSkillLevel(cfg.key) + 1;
+              sound.playGate(true);
+              persistSave();
+              refreshMenuUI();
+              updateTacticalUI();
+            }
+          });
+
+          item.appendChild(info);
+          item.appendChild(btn);
+          skillListEl.appendChild(item);
+        });
+      }
     }
 
     document.getElementById('btn-upg-squad').addEventListener('click', () => {

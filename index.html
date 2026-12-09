@@ -502,6 +502,111 @@
       from { transform: translate(-50%, -50%) scale(0.96); opacity: 0.85; }
       to { transform: translate(-50%, -50%) scale(1.04); opacity: 1; }
     }
+
+    /* 하단 7종 전술 지원 액션 바 */
+    #tactical-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 640px;
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      z-index: 15;
+      pointer-events: auto;
+    }
+
+    #tactical-bar.hidden {
+      display: none;
+    }
+
+    .tac-btn {
+      position: relative;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 7px 3px 6px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+    }
+
+    .tac-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .tac-btn.enemy-spawn {
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .tac-btn.active-buff {
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+
+    .tac-btn .tac-key {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 9px;
+      font-weight: 900;
+      color: #94a3b8;
+    }
+
+    .tac-btn .tac-icon {
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .tac-btn .tac-name {
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+
+    .tac-btn .tac-cd {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+
+    .tac-btn .tac-cd.hidden {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      #tactical-bar {
+        gap: 4px;
+        padding: 0 6px;
+        bottom: 8px;
+      }
+      .tac-btn {
+        padding: 6px 2px 5px;
+      }
+      .tac-btn .tac-icon {
+        font-size: 15px;
+      }
+      .tac-btn .tac-name {
+        font-size: 9px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -524,6 +629,52 @@
     </div>
 
     <div id="boss-warning">⚠️ 거대 뮤턴트 보스 출현! ⚠️</div>
+
+    <!-- 7종 전술 지원 & 웨이브 컨트롤 바 -->
+    <div id="tactical-bar" class="hidden">
+      <button type="button" class="tac-btn" id="tac-btn-1" data-skill="airstrike" title="1. 폭격 공격 (단축키: 1)">
+        <span class="tac-key">1</span>
+        <span class="tac-icon">💣</span>
+        <span class="tac-name">폭격공격</span>
+        <span class="tac-cd hidden" id="cd-airstrike">0s</span>
+      </button>
+      <button type="button" class="tac-btn" id="tac-btn-2" data-skill="laser" title="2. 랜덤 레이저 공격 (단축키: 2)">
+        <span class="tac-key">2</span>
+        <span class="tac-icon">⚡</span>
+        <span class="tac-name">랜덤레이저</span>
+        <span class="tac-cd hidden" id="cd-laser">0s</span>
+      </button>
+      <button type="button" class="tac-btn enemy-spawn" id="tac-btn-3" data-skill="spawnSmall" title="3. 적군 소량 추가 (단축키: 3)">
+        <span class="tac-key">3</span>
+        <span class="tac-icon">🧟</span>
+        <span class="tac-name">적 소량+</span>
+        <span class="tac-cd hidden" id="cd-spawnSmall">0s</span>
+      </button>
+      <button type="button" class="tac-btn enemy-spawn" id="tac-btn-4" data-skill="spawnLarge" title="4. 적군 대량 추가 (단축키: 4)">
+        <span class="tac-key">4</span>
+        <span class="tac-icon">🌊</span>
+        <span class="tac-name">적 대량+</span>
+        <span class="tac-cd hidden" id="cd-spawnLarge">0s</span>
+      </button>
+      <button type="button" class="tac-btn enemy-spawn" id="tac-btn-5" data-skill="spawnMonster" title="5. 괴물 등장 (단축키: 5)">
+        <span class="tac-key">5</span>
+        <span class="tac-icon">👹</span>
+        <span class="tac-name">괴물등장</span>
+        <span class="tac-cd hidden" id="cd-spawnMonster">0s</span>
+      </button>
+      <button type="button" class="tac-btn" id="tac-btn-6" data-skill="droneStrike" title="6. 드론 공격 (단축키: 6)">
+        <span class="tac-key">6</span>
+        <span class="tac-icon">🛸</span>
+        <span class="tac-name">드론공격</span>
+        <span class="tac-cd hidden" id="cd-droneStrike">0s</span>
+      </button>
+      <button type="button" class="tac-btn" id="tac-btn-7" data-skill="shield" title="7. 보호막 생성 (단축키: 7)">
+        <span class="tac-key">7</span>
+        <span class="tac-icon">🛡️</span>
+        <span class="tac-name">보호막</span>
+        <span class="tac-cd hidden" id="cd-shield">0s</span>
+      </button>
+    </div>
 
     <!-- 메인 타이틀 & 업그레이드 화면 -->
     <div class="overlay" id="start-overlay">
@@ -589,7 +740,7 @@
         <button class="btn-primary" id="start-btn">전투 시작!</button>
 
         <div class="hint-text">
-          💡 <b>조작법:</b> 화면 드래그(마우스/터치) 또는 <b>A/D, ◀/▶</b> 키로 이동<br/>
+          💡 <b>조작법:</b> 화면 드래그(마우스/터치) 또는 <b>A/D, ◀/▶</b> 키로 이동 · <b>1~7</b> 전술 지원<br/>
           빨간 게이트도 총으로 쏘면 파란색 버프 게이트로 바뀝니다!
         </div>
       </div>
@@ -1329,6 +1480,33 @@
     let floatingTexts = [];
     let squadMembers = [];
 
+    // 7종 전술 스킬 상태 & 특수 이펙트 배열
+    let shieldTimer = 0;
+    let droneSupportTimer = 0;
+    let droneFireTimer = 0;
+    let airstrikeQueue = [];
+    let laserBeams = [];
+
+    const skillCooldowns = {
+      airstrike: 0,
+      laser: 0,
+      spawnSmall: 0,
+      spawnLarge: 0,
+      spawnMonster: 0,
+      droneStrike: 0,
+      shield: 0
+    };
+
+    const SKILL_MAX_CD = {
+      airstrike: 8,
+      laser: 7,
+      spawnSmall: 2,
+      spawnLarge: 4,
+      spawnMonster: 6,
+      droneStrike: 10,
+      shield: 10
+    };
+
     const keys = { left: false, right: false };
     let isPointerDown = false;
     let pointerStartX = 0;
@@ -1495,6 +1673,154 @@
       }, 2400);
     }
 
+    /**
+     * ============================================================================
+     * 5B. 7종 전술 스킬 & 적군/괴물 소환 액션 핸들러
+     * ============================================================================
+     */
+    function triggerTacticalSkill(skillKey) {
+      if (currentState !== GAME_STATE.PLAYING) return;
+      if (skillCooldowns[skillKey] > 0) return;
+
+      sound.init();
+      skillCooldowns[skillKey] = SKILL_MAX_CD[skillKey];
+
+      if (skillKey === 'airstrike') {
+        // 1. 폭격 공격: 전방 브릿지 구역에 8발의 연속 공습 폭탄 예약
+        addFloatingText(squadX, 170, '💣 공습 폭격 요청!', '#fb923c', 24);
+        for (let i = 0; i < 8; i++) {
+          airstrikeQueue.push({
+            delay: i * 0.13,
+            normX: (Math.random() - 0.5) * 1.45,
+            z: 240 + Math.random() * 640
+          });
+        }
+      } else if (skillKey === 'laser') {
+        // 2. 랜덤 레이저 공격: 전장의 무작위 적 최대 7기에게 궤도 레이저 낙하
+        sound.playShoot(4);
+        addScreenShake(10);
+        addFloatingText(squadX, 170, '⚡ 궤도 랜덤 레이저!', '#38bdf8', 24);
+
+        const laserDmg = getBaseDamage() * (8 + weaponTier * 2.5);
+        const strikeCount = 7;
+
+        for (let i = 0; i < strikeCount; i++) {
+          let targetX = (Math.random() - 0.5) * 1.5;
+          let targetZ = 250 + Math.random() * 650;
+
+          if (zombies.length > 0) {
+            const pick = zombies[Math.floor(Math.random() * zombies.length)];
+            targetX = pick.normX;
+            targetZ = pick.z;
+          }
+
+          laserBeams.push({
+            normX: targetX,
+            z: targetZ,
+            life: 0.42,
+            maxLife: 0.42
+          });
+
+          spawnParticles(targetX, targetZ, '#22d3ee', 10, 1.2);
+          for (let zIdx = zombies.length - 1; zIdx >= 0; zIdx--) {
+            const zmb = zombies[zIdx];
+            if (Math.abs(zmb.normX - targetX) <= zmb.radius + 0.14 && Math.abs(zmb.z - targetZ) <= 95) {
+              zmb.hp -= laserDmg;
+              zmb.hitFlash = 0.16;
+              if (zmb.hp <= 0) handleZombieDeath(zIdx);
+            }
+          }
+        }
+      } else if (skillKey === 'spawnSmall') {
+        // 3. 적군 소량 추가 (5~7기)
+        const stageLvl = gameMode === 'ENDLESS' ? 1 + Math.floor(stageProgress / 1600) : saveData.stage;
+        const baseHp = 22 * Math.pow(1.24, stageLvl - 1);
+        const count = 6;
+        for (let i = 0; i < count; i++) {
+          zombies.push({
+            normX: (Math.random() - 0.5) * 1.35,
+            z: WORLD_DEPTH + Math.random() * 90,
+            hp: baseHp,
+            maxHp: baseHp,
+            speed: 105,
+            radius: 0.072,
+            type: i % 3 === 0 ? 'RUNNER' : 'NORMAL',
+            hitFlash: 0,
+            animPhase: Math.random() * Math.PI * 2,
+            goldValue: 3
+          });
+        }
+        addFloatingText(0, 650, '🧟 적군 소량 증원 (+6)', '#fca5a5', 20);
+      } else if (skillKey === 'spawnLarge') {
+        // 4. 적군 대량 추가 (대규모 호드 24기)
+        const stageLvl = gameMode === 'ENDLESS' ? 1 + Math.floor(stageProgress / 1600) : saveData.stage;
+        const baseHp = 22 * Math.pow(1.24, stageLvl - 1);
+        const count = 24;
+        for (let i = 0; i < count; i++) {
+          const isBrute = i % 5 === 0;
+          const isRunner = !isBrute && i % 3 === 0;
+          const hp = isBrute ? baseHp * 3.0 : isRunner ? baseHp * 0.8 : baseHp;
+          zombies.push({
+            normX: (Math.random() - 0.5) * 1.56,
+            z: WORLD_DEPTH + Math.random() * 240,
+            hp,
+            maxHp: hp,
+            speed: isRunner ? 148 : isBrute ? 76 : 104,
+            radius: isBrute ? 0.11 : 0.072,
+            type: isBrute ? 'BRUTE' : isRunner ? 'RUNNER' : 'NORMAL',
+            hitFlash: 0,
+            animPhase: Math.random() * Math.PI * 2,
+            goldValue: isBrute ? 7 : 3
+          });
+        }
+        addScreenShake(8);
+        addFloatingText(0, 680, '🌊 대규모 좀비 웨이브 출현! (+24)', '#f87171', 23);
+      } else if (skillKey === 'spawnMonster') {
+        // 5. 거대 괴물(뮤턴트 보스) 즉시 등장
+        sound.playExplosion();
+        addScreenShake(14);
+        spawnBossZombie();
+        addFloatingText(0, 720, '👹 거대 뮤턴트 괴물 등장!', '#f43f5e', 24);
+      } else if (skillKey === 'droneStrike') {
+        // 6. 공격 드론 편대 출격 (8초간 자동 추적 연사)
+        droneSupportTimer = 8.0;
+        droneFireTimer = 0;
+        sound.playGate(true);
+        addFloatingText(squadX, 160, '🛸 전투 드론 편대 출격! (8초)', '#38bdf8', 22);
+        spawnParticles(squadX, 110, '#38bdf8', 16, 1.2);
+      } else if (skillKey === 'shield') {
+        // 7. 에너지 보호막 생성 (7초간 무적 방어)
+        shieldTimer = 7.0;
+        sound.playGate(true);
+        addFloatingText(squadX, 160, '🛡️ 에너지 보호막 전개! (7초)', '#4ade80', 22);
+        spawnParticles(squadX, 110, '#4ade80', 20, 1.2);
+      }
+
+      updateTacticalUI();
+    }
+
+    function updateTacticalUI() {
+      Object.keys(skillCooldowns).forEach(key => {
+        const cdEl = document.getElementById(`cd-${key}`);
+        const btnEl = cdEl ? cdEl.parentElement : null;
+        if (!cdEl || !btnEl) return;
+
+        const rem = skillCooldowns[key];
+        if (rem > 0) {
+          cdEl.classList.remove('hidden');
+          cdEl.textContent = `${rem.toFixed(1)}s`;
+        } else {
+          cdEl.classList.add('hidden');
+        }
+
+        if (key === 'droneStrike') {
+          btnEl.classList.toggle('active-buff', droneSupportTimer > 0);
+        } else if (key === 'shield') {
+          btnEl.classList.toggle('active-buff', shieldTimer > 0);
+        }
+      });
+    }
+
     function spawnExplosiveBarrel() {
       barrels.push({
         normX: (Math.random() - 0.5) * 1.25,
@@ -1553,6 +1879,15 @@
       screenShake = 0;
       runTime = 0;
 
+      shieldTimer = 0;
+      droneSupportTimer = 0;
+      droneFireTimer = 0;
+      airstrikeQueue = [];
+      laserBeams = [];
+      Object.keys(skillCooldowns).forEach(k => {
+        skillCooldowns[k] = 0;
+      });
+
       bullets = [];
       zombies = [];
       gates = [];
@@ -1565,11 +1900,14 @@
 
       document.getElementById('start-overlay').classList.add('hidden');
       document.getElementById('result-overlay').classList.add('hidden');
+      document.getElementById('tactical-bar').classList.remove('hidden');
+      updateTacticalUI();
       updateHUD();
     }
 
     function finishRun(isVictory) {
       currentState = GAME_STATE.RESULT;
+      document.getElementById('tactical-bar').classList.add('hidden');
       sound.playFanfare(isVictory);
 
       if (isVictory && gameMode === 'STAGE') {
@@ -1779,27 +2117,59 @@
         if (specialAmmoTimer === 0) specialAmmoType = null;
       }
 
-      if (!bossSpawned || gameMode === 'ENDLESS') {
-        stageProgress += marchSpeed * dt;
+      // 7종 전술 스킬 쿨다운 및 지속시간 업데이트
+      Object.keys(skillCooldowns).forEach(k => {
+        if (skillCooldowns[k] > 0) {
+          skillCooldowns[k] = Math.max(0, skillCooldowns[k] - dt);
+        }
+      });
+      if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
+      if (droneSupportTimer > 0) {
+        droneSupportTimer = Math.max(0, droneSupportTimer - dt);
+        droneFireTimer += dt;
+        if (droneFireTimer >= 0.16) {
+          droneFireTimer = 0;
+          sound.playShoot(4);
+          [-0.24, 0, 0.24].forEach(offset => {
+            const originX = Math.max(-0.85, Math.min(0.85, squadX + offset));
+            let aimVx = 0;
+            if (zombies.length > 0) {
+              const target = zombies[Math.floor(Math.random() * zombies.length)];
+              const dz = Math.max(120, target.z - 110);
+              aimVx = ((target.normX - originX) / dz) * 1250;
+            }
+            bullets.push({
+              normX: originX,
+              z: 115,
+              vx: aimVx,
+              vz: 1250,
+              damage: getBaseDamage() * 2.2,
+              color: '#38bdf8',
+              size: 6.5,
+              kind: 'TESLA'
+            });
+          });
+        }
       }
 
-      if (gameMode === 'STAGE' && !bossSpawned && stageProgress >= stageLength) {
-        bossSpawned = true;
-        zombies = zombies.filter(z => z.z < 550);
-        spawnBossZombie();
+      // 예약된 폭격 낙하 처리
+      for (let i = airstrikeQueue.length - 1; i >= 0; i--) {
+        const strike = airstrikeQueue[i];
+        strike.delay -= dt;
+        if (strike.delay <= 0) {
+          explodeArea(strike.normX, strike.z, 0.44, 240, getBaseDamage() * 18, '#f97316');
+          addFloatingText(strike.normX, strike.z, '💥 BOOM!', '#fb923c', 22);
+          airstrikeQueue.splice(i, 1);
+        }
       }
 
-      if (gameMode === 'ENDLESS' && Math.floor(stageProgress / 2800) > Math.floor((stageProgress - marchSpeed * dt) / 2800)) {
-        spawnBossZombie();
+      // 레이저 빔 잔상 수명 감소
+      for (let i = laserBeams.length - 1; i >= 0; i--) {
+        laserBeams[i].life -= dt;
+        if (laserBeams[i].life <= 0) laserBeams.splice(i, 1);
       }
 
-      const weapon = WEAPON_TIERS[weaponTier];
-      const effectiveInterval = weapon.fireInterval / (getFireRateMultiplier() * bonusFireRate);
-      fireTimer += dt;
-      if (fireTimer >= effectiveInterval) {
-        fireTimer = 0;
-        fireSquadWeapons();
-      }
+      updateTacticalUI();
 
       if (!bossSpawned || gameMode === 'ENDLESS') {
         spawnTimer -= dt;
@@ -1994,6 +2364,20 @@
 
         if (zmb.z <= 115 && zmb.z >= 55) {
           if (Math.abs(zmb.normX - squadX) <= squadHalfSpan + zmb.radius) {
+            if (shieldTimer > 0) {
+              // 보호막 활성화 시 부대 피해 무효화 및 적 넉백/처치
+              spawnParticles(zmb.normX, zmb.z, '#4ade80', 10, 1.1);
+              addFloatingText(zmb.normX, zmb.z + 20, '🛡️ BLOCK!', '#4ade80', 18);
+              if (zmb.type === 'BOSS') {
+                zmb.z += 180;
+                zmb.hp -= getBaseDamage() * 8;
+                if (zmb.hp <= 0) handleZombieDeath(i);
+              } else {
+                handleZombieDeath(i);
+              }
+              continue;
+            }
+
             const casualties = zmb.type === 'BOSS' ? Math.max(3, Math.ceil(squadCount * 0.45)) : zmb.type === 'BRUTE' ? 3 : 1;
             squadCount = Math.max(0, squadCount - casualties);
             rebuildSquadVisuals();
@@ -2101,13 +2485,99 @@
 
       if (currentState === GAME_STATE.PLAYING && squadCount > 0) {
         drawSquadBadge();
+        if (shieldTimer > 0) drawSquadShield();
+        if (droneSupportTimer > 0) drawSupportDrones();
       }
 
       drawBullets();
+      drawLaserBeams();
       drawParticles();
       drawFloatingTexts();
 
       ctx.restore();
+    }
+
+    function drawSquadShield() {
+      const p = project(squadX, 95);
+      const rX = (58 + Math.sqrt(squadCount) * 7) * p.scale;
+      const rY = 54 * p.scale;
+      const pulse = 0.85 + Math.sin(runTime * 10) * 0.15;
+
+      ctx.save();
+      const grad = ctx.createRadialGradient(p.x, p.y - 18 * p.scale, rX * 0.15, p.x, p.y - 18 * p.scale, rX);
+      grad.addColorStop(0, 'rgba(74, 222, 128, 0.05)');
+      grad.addColorStop(0.75, `rgba(56, 189, 248, ${0.22 * pulse})`);
+      grad.addColorStop(1, `rgba(74, 222, 128, ${0.72 * pulse})`);
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 2.5 * p.scale;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y - 18 * p.scale, rX, rY, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(p.x, p.y - 18 * p.scale, rX, rY * 0.35, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSupportDrones() {
+      [-0.24, 0, 0.24].forEach((offset, idx) => {
+        const p = project(squadX + offset, 110);
+        const bob = Math.sin(runTime * 9 + idx * 2) * 5 * p.scale;
+        const dy = p.y - 68 * p.scale + bob;
+
+        ctx.save();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.8 * p.scale;
+        ctx.beginPath();
+        ctx.ellipse(p.x, dy, 16 * p.scale, 7 * p.scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 프로펠러 회전 블레이드
+        const bladeW = (14 + Math.sin(runTime * 45 + idx) * 6) * p.scale;
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2 * p.scale;
+        ctx.beginPath();
+        ctx.moveTo(p.x - bladeW, dy - 5 * p.scale);
+        ctx.lineTo(p.x + bladeW, dy - 5 * p.scale);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawLaserBeams() {
+      for (const beam of laserBeams) {
+        const p = project(beam.normX, beam.z);
+        const alpha = Math.max(0, beam.life / beam.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 외곽 글로우 빔
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 20 * p.scale * alpha;
+        ctx.beginPath();
+        ctx.moveTo(p.x, 0);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        // 중심 코어 빔
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 7 * p.scale * alpha;
+        ctx.beginPath();
+        ctx.moveTo(p.x, 0);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        // 지면 충격파 링
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3 * p.scale;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 28 * p.scale * (1.3 - alpha * 0.5), 11 * p.scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     function drawCitySilhouette() {
@@ -2514,8 +2984,18 @@
     document.getElementById('back-menu-btn').addEventListener('click', () => {
       currentState = GAME_STATE.MENU;
       document.getElementById('result-overlay').classList.add('hidden');
+      document.getElementById('tactical-bar').classList.add('hidden');
       refreshMenuUI();
       document.getElementById('start-overlay').classList.remove('hidden');
+    });
+
+    // 7종 전술 지원 버튼 이벤트 바인딩
+    document.querySelectorAll('.tac-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const skill = btn.dataset.skill;
+        if (skill) triggerTacticalSkill(skill);
+      });
     });
 
     document.getElementById('sound-btn').addEventListener('click', () => {
@@ -2587,6 +3067,16 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+
+      if (currentState === GAME_STATE.PLAYING) {
+        if (e.key === '1') triggerTacticalSkill('airstrike');
+        else if (e.key === '2') triggerTacticalSkill('laser');
+        else if (e.key === '3') triggerTacticalSkill('spawnSmall');
+        else if (e.key === '4') triggerTacticalSkill('spawnLarge');
+        else if (e.key === '5') triggerTacticalSkill('spawnMonster');
+        else if (e.key === '6') triggerTacticalSkill('droneStrike');
+        else if (e.key === '7') triggerTacticalSkill('shield');
+      }
     });
 
     window.addEventListener('keyup', (e) => {

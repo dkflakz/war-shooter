@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>라스트 워: 좀비 브릿지 서바이벌</title>
+  <title>라스트 워: 좀비 브릿지 서바이벌 | 무료 슈팅 웹게임</title>
+  <meta name="description" content="병력을 늘려 다리 위로 몰려오는 좀비를 막는 무료 서바이벌 슈팅 웹게임. 스테이지와 무한 모드를 설치 없이 바로 즐기세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PLAY ARCADE LAB" />
+  <meta property="og:title" content="라스트 워: 좀비 브릿지 서바이벌 | 무료 슈팅 웹게임" />
+  <meta property="og:description" content="병력을 늘려 다리 위로 몰려오는 좀비를 막는 무료 서바이벌 슈팅 웹게임. 스테이지와 무한 모드를 설치 없이 바로 즐기세요." />
+  <meta property="og:url" content="https://dkflakz.github.io/war-shooter/" />
+  <meta property="og:image" content="https://dkflakz.github.io/assets/thumbs/last-war-bridge.webp" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap');
 
@@ -4103,5 +4110,29 @@
       requestAnimationFrame(mainLoop);
     };
   </script>
+<!-- PLAY ARCADE LAB: 모음 사이트로 돌아가기 (한 번 누르면 펼쳐지고, 한 번 더 누르면 이동) -->
+<a id="palBack" href="../" aria-label="PLAY ARCADE LAB 게임 더 보기"><span class="pal-i" aria-hidden="true">&#8249;</span><span class="pal-t">게임 더 보기</span></a>
+<style>
+#palBack{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;align-items:center;height:48px;min-width:20px;padding:0 5px;box-sizing:border-box;border-radius:0 12px 12px 0;background:#4f46e5;color:#fff;font:700 14px/1 system-ui,-apple-system,"Malgun Gothic",sans-serif;text-decoration:none;opacity:.6;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#palBack .pal-i{font-size:20px}
+#palBack .pal-t{display:none;margin-left:8px;white-space:nowrap}
+#palBack.open,#palBack:focus-visible{opacity:1;padding:0 14px 0 10px}
+#palBack.open .pal-t,#palBack:focus-visible .pal-t{display:inline}
+#palBack:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover){#palBack:hover{opacity:1}}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('palBack'),t=0;
+  function close(){a.classList.remove('open');a.blur();}
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown'].forEach(function(n){a.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});
+  a.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(a.classList.contains('open')||e.detail===0)return;
+    e.preventDefault();a.classList.add('open');
+    clearTimeout(t);t=setTimeout(close,4000);
+  });
+})();
+</script>
 </body>
 </html>
